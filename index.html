@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EnsamblaIA — Prototipo Visual No Funcional</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Cinta superior obligatoria de prototipo no funcional */
+    .prototype-banner {
+      background: linear-gradient(90deg, #1e3a8a, #0369a1);
+      color: #e0f2fe;
+      text-align: center;
+      padding: 0.55rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    /* Barra de navegación */
+    header {
+      background-color: rgba(17, 24, 39, 0.95);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #6366f1);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #0b1120;
+      font-size: 1.05rem;
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    .nav-btn.active {
+      color: #0b1120;
+      background: var(--primary);
+    }
+
+    /* Contenedor principal */
+    main {
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3rem;
+      flex: 1;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Componentes reutilizables */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-info { background: rgba(56, 189, 248, 0.15); color: var(--primary); border: 1px solid rgba(56, 189, 248, 0.35); }
+    .badge-ok { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .badge-warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.72rem 1.25rem;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #0b1120; }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--primary); }
+    .btn-sm { padding: 0.4rem 0.75rem; font-size: 0.8rem; }
+
+    .section-header {
+      margin-bottom: 1.4rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.65rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .section-header p {
+      color: var(--muted);
+      max-width: 780px;
+    }
+
+    /* Vista 1: Hero */
+    .hero {
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 55%), var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h2 {
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+      line-height: 1.2;
+      margin: 0.85rem 0;
+      max-width: 780px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      max-width: 700px;
+      margin-bottom: 1.5rem;
+      font-size: 1.02rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .ai-notice {
+      background: rgba(15, 23, 42, 0.85);
+      border-left: 4px solid var(--primary);
+      padding: 0.9rem 1rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    /* Vista 2: Formulario demostrativo */
+    .form-group {
+      margin-bottom: 1.15rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+      font-size: 0.92rem;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.7rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .use-cases {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.7rem;
+    }
+
+    .use-option {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .use-option.selected {
+      border-color: var(--primary);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .use-option strong { display: block; font-size: 0.9rem; }
+    .use-option span { font-size: 0.78rem; color: var(--muted); }
+
+    /* Vista 3: Semáforo, consumo y componentes */
+    .metrics-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+    }
+
+    .metric-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .metric-value { font-size: 1.55rem; font-weight: 800; margin: 0.25rem 0; }
+    .metric-sub { font-size: 0.82rem; color: var(--muted); }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.55rem 0 0.35rem;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--success), var(--primary));
+    }
+
+    .traffic-light {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .light-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .component-list {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .component-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+    }
+
+    .component-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .comp-cat {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--primary);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .comp-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .comp-specs {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .comp-right {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .comp-price {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    .why-box {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.8rem 0.95rem;
+      background: var(--bg);
+      border-left: 3px solid var(--primary);
+      border-radius: 6px;
+      font-size: 0.87rem;
+      color: #cbd5e1;
+    }
+
+    .why-box.open {
+      display: block;
+    }
+
+    /* Vista 4: Flujo de uso */
+    .flow-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem;
+      position: relative;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #0b1120;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .step-card h3 { font-size: 0.96rem; margin-bottom: 0.35rem; }
+    .step-card p { font-size: 0.84rem; color: var(--muted); }
+
+    /* Vista 5: Checklist y cumplimiento */
+    .checklist {
+      list-style: none;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .checklist input[type="checkbox"] {
+      margin-top: 0.25rem;
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .alert-box {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      padding: 1rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-top: 1rem;
+    }
+
+    /* Modal demostrativo de reporte */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      z-index: 100;
+      place-items: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 480px;
+      width: 100%;
+      padding: 1.5rem;
+    }
+
+    .modal h3 { margin-bottom: 0.5rem; }
+    .modal p { font-size: 0.88rem; color: var(--muted); margin-bottom: 1rem; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 1.35rem 1.25rem;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 1.6rem 1.2rem; }
+      .comp-right { width: 100%; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="prototype-banner">
+    PROTOTIPO VISUAL NO FUNCIONAL — Modelo conceptual demostrativo (Sin base de datos ni procesamiento real) | Laboratorio 2 UGB
+  </div>
+
+  <header>
+    <div class="nav-container">
+      <div class="brand" onclick="showView('vista1')">
+        <div class="brand-icon">EA</div>
+        <div class="brand-text">
+          <h1>EnsamblaIA</h1>
+          <span>Asistente Inteligente de Armado de PC</span>
+        </div>
+      </div>
+
+      <nav aria-label="Navegación de vistas del prototipo">
+        <button class="nav-btn active" data-target="vista1" onclick="showView('vista1')">1. Inicio</button>
+        <button class="nav-btn" data-target="vista2" onclick="showView('vista2')">2. Cuestionario</button>
+        <button class="nav-btn" data-target="vista3" onclick="showView('vista3')">3. Recomendación</button>
+        <button class="nav-btn" data-target="vista4" onclick="showView('vista4')">4. Flujo y Ejemplo</button>
+        <button class="nav-btn" data-target="vista5" onclick="showView('vista5')">5. Guía y Legal</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- =====================================================
+         VISTA 1: IDENTIDAD VISUAL Y PANTALLA DE INICIO
+         ===================================================== -->
+    <section id="vista1" class="view active">
+      <div class="hero">
+        <span class="badge badge-info">Arquitectura Híbrida de IA + Reglas Determinísticas</span>
+        <span class="badge badge-warn" style="margin-left: 0.4rem;">Nivel de Riesgo: Medio</span>
+        <h2>Diseña, valida y entiende tu próxima PC sin errores de compatibilidad.</h2>
+        <p>
+          <strong>EnsamblaIA</strong> traduce tu presupuesto y tus necesidades reales de estudio, programación, diseño o videojuegos en una configuración balanceada, verificada técnicamente y explicada en lenguaje claro.
+        </p>
+
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="showView('vista2')">Iniciar configuración sin registro</button>
+          <button class="btn btn-secondary" onclick="showView('vista3')">Ver ejemplo precargado ($850 USD)</button>
+        </div>
+
+        <div class="ai-notice">
+          <strong>Aviso transparente de IA:</strong> Estás interactuando con un modelo conceptual de sistema asistido por Inteligencia Artificial combinado con un motor de reglas técnicas fijas. Su uso es <strong>anónimo por defecto</strong> (no requiere crear cuenta ni ingresar datos personales). Las recomendaciones son orientación técnica previa y deben verificarse con los comercios locales antes de comprar.
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>Módulos principales del sistema</h2>
+        <p>EnsamblaIA combina cuatro componentes para reducir alucinaciones y garantizar compatibilidad física, lógica y eléctrica.</p>
+      </div>
+
+      <div class="grid-4">
+        <div class="card">
+          <span class="badge badge-info">NLP</span>
+          <h3 style="margin: 0.65rem 0 0.35rem; font-size: 1rem;">Intérprete de requerimientos</h3>
+          <p style="font-size: 0.86rem; color: var(--muted);">Convierte solicitudes cotidianas en criterios técnicos medibles (CPU, RAM, almacenamiento y presupuesto).</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-info">Recomendación</span>
+          <h3 style="margin: 0.65rem 0 0.35rem; font-size: 1rem;">Optimizador multicriterio</h3>
+          <p style="font-size: 0.86rem; color: var(--muted);">Equilibra rendimiento por dólar evitando cuellos de botella y sesgos comerciales ocultos.</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-ok">Reglas Fijas</span>
+          <h3 style="margin: 0.65rem 0 0.35rem; font-size: 1rem;">Validador determinístico</h3>
+          <p style="font-size: 0.86rem; color: var(--muted);">Bloquea incompatibilidades de socket, DDR4/DDR5, dimensiones del gabinete y margen mínimo de energía (25%).</p>
+        </div>
+        <div class="card">
+          <span class="badge badge-info">RAG Verificado</span>
+          <h3 style="margin: 0.65rem 0 0.35rem; font-size: 1rem;">Asistente explicable</h3>
+          <p style="font-size: 0.86rem; color: var(--muted);">Explica por qué se elige cada componente y ofrece guías paso a paso basadas en manuales oficiales.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         VISTA 2: CUESTIONARIO INTELIGENTE DE NECESIDADES
+         ===================================================== -->
+    <section id="vista2" class="view">
+      <div class="section-header">
+        <h2>Vista 2 — Cuestionario inteligente de necesidades</h2>
+        <p>El usuario define su presupuesto en USD, selecciona su perfil principal y opcionalmente describe sus programas o piezas que ya posee. <em>(Campos demostrativos precargados con el caso ilustrativo).</em></p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="form-group">
+            <label for="budget">Presupuesto máximo estimado (USD)</label>
+            <input id="budget" type="number" class="form-control" value="850" min="350" max="5000" />
+          </div>
+
+          <div class="form-group">
+            <label>Caso de uso principal</label>
+            <div class="use-cases" id="useCases">
+              <div class="use-option" onclick="selectUse(this)">
+                <strong>Estudio / Oficina</strong>
+                <span>Ofimática, navegador, clases virtuales</span>
+              </div>
+              <div class="use-option selected" onclick="selectUse(this)">
+                <strong>Programación y Redes</strong>
+                <span>Máquinas virtuales, Docker, IDEs</span>
+              </div>
+              <div class="use-option" onclick="selectUse(this)">
+                <strong>Diseño / Edición</strong>
+                <span>Video, vectores, renderizado</span>
+              </div>
+              <div class="use-option" onclick="selectUse(this)">
+                <strong>Gaming</strong>
+                <span>1080p / 1440p y alto rendimiento GPU</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="prompt">Solicitud libre en lenguaje natural (opcional)</label>
+            <textarea id="prompt" rows="3" class="form-control">Necesito una computadora de $850 USD para Ingeniería en Sistemas: virtualización, contenedores, programación y uso multimedia. No tengo componentes previos.</textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="owned">Componentes que ya posees para reutilizar (opcional)</label>
+            <input id="owned" type="text" class="form-control" placeholder="Ej. Ninguno (equipo completo desde cero)" value="Ninguno (armado desde cero)" />
+          </div>
+
+          <button class="btn btn-primary" style="width: 100%;" onclick="showView('vista3')">
+            Simular generación de recomendación verificada →
+          </button>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <span class="badge badge-ok">Privacidad por diseño</span>
+            <h3 style="margin: 0.75rem 0 0.5rem;">¿Qué datos procesa este formulario?</h3>
+            <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem;">
+              Únicamente parámetros técnicos de sesión (presupuesto y perfil de uso). No solicitamos nombre, DUI, correo electrónico ni información bancaria para generar una recomendación.
+            </p>
+            <ul style="padding-left: 1.2rem; font-size: 0.88rem; color: #cbd5e1; display: grid; gap: 0.55rem;">
+              <li>El módulo <strong>NLP</strong> detecta prioridades: en este caso, alta memoria RAM (32 GB) para máquinas virtuales y contenedores, SSD rápido y CPU multinúcleo.</li>
+              <li>El <strong>Validador Determinístico</strong> revisará socket, versión de BIOS, generación DDR, holgura de gabinete y consumo pico antes de mostrar resultados.</li>
+              <li>Si el presupuesto supera los <strong>$2,000 USD</strong> o es para servidores empresariales, el sistema sugiere revisión adicional por un especialista humano.</li>
+            </ul>
+          </div>
+
+          <div class="alert-box">
+            <strong>Nota del prototipo:</strong> Al pulsar el botón de simulación se abrirá la Vista 3 con el resultado ilustrativo precargado que corresponde al documento técnico.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         VISTA 3: PANEL DE RECOMENDACIÓN Y SEMÁFORO
+         ===================================================== -->
+    <section id="vista3" class="view">
+      <div class="section-header">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+          <div>
+            <h2>Vista 3 — Panel de recomendación y compatibilidad</h2>
+            <p>Perfil detectado: <strong>Ingeniería en Sistemas</strong> (virtualización, contenedores, programación y multimedia) | Presupuesto objetivo: <strong>$850 USD</strong>.</p>
+          </div>
+          <span class="badge badge-info">Catálogo actualizado: 25/11/2026</span>
+        </div>
+      </div>
+
+      <!-- Semáforo de compatibilidad -->
+      <div class="traffic-light">
+        <div class="light-pill"><span class="dot"></span> Compatibilidad Física: Verificada (Dimensiones y espacio RAM/GPU)</div>
+        <div class="light-pill"><span class="dot"></span> Compatibilidad Lógica: Verificada (Socket AM4, BIOS y DDR4)</div>
+        <div class="light-pill"><span class="dot"></span> Compatibilidad Eléctrica: Verificada (Conectores y margen PSU)</div>
+      </div>
+
+      <!-- Métricas clave -->
+      <div class="metrics-bar">
+        <div class="metric-card">
+          <div class="metric-label">Costo total estimado</div>
+          <div class="metric-value" style="color: #4ade80;">$825 USD</div>
+          <div class="metric-sub">$25 USD debajo de tu límite ($850)</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">Consumo pico vs. Fuente (PSU)</div>
+          <div class="metric-value">310W <span style="font-size: 0.95rem; color: var(--muted);">/ 650W</span></div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: 48%;"></div>
+          </div>
+          <div class="metric-sub">Margen de seguridad superior al 35% (48% de carga pico)</div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-label">Equilibrio CPU / GPU</div>
+          <div class="metric-value" style="color: var(--primary);">Óptimo</div>
+          <div class="metric-sub">Sin cuellos de botella en compilación, VMs y 1080p</div>
+        </div>
+      </div>
+
+      <!-- Listado de los 8 componentes clave -->
+      <div class="component-list">
+        <div class="component-item">
+          <div class="component-top">
+            <div>
+              <div class="comp-cat">1. Procesador (CPU)</div>
+              <div class="comp-name">CPU de 6 núcleos / 12 hilos (Ej. AMD Ryzen 5 5600 — Socket AM4)</div>
+              <div class="comp-specs">TDP 65W | Soporte de virtualización (AMD-V) | Frecuencia hasta 4.4 GHz</div>
+            </div>
+            <div class="comp-right">
+              <span class="comp-price">$140</span>
+              <button class="btn btn-secondary btn-sm" onclick="toggleWhy(this)">¿Por qué esta pieza?</button>
+            </div>
+          </div>
+          <div class="why-box">
+            <strong>Justificación explicable:</strong> Sus 12 hilos permiten ejecutar máquinas virtuales en VMware/VirtualBox y contenedores Docker de forma fluida sin exceder el presupuesto ni disparar el consumo eléctrico.
+          </div>
+        </div>
+
+        <div class="component-item">
+          <div class="component-top">
+            <div>
+              <div class="comp-cat">2. Placa Madre (Motherboard)</div>
+              <div class="comp-name">Placa Madre Micro-ATX Chipset B550 (Compatible verificada)</div>
+              <div class="comp-specs">Socket AM4 | 4 ranuras DDR4 | Ranura M.2 PCIe 4.0 | BIOS compatible de fábrica</div>
+            </div>
+            <div class="comp-right">
+              <span class="comp-price">$100</span>
+              <button class="btn btn-secondary btn-sm" onclick="toggleWhy(this)">¿Por qué esta pieza?</button>
+            </div>
+          </div>
+          <div class="why-box">
+            <strong>Justificación explicable:</strong> Valida compatibilidad directa con el procesador y ofrece 4 ranuras de RAM para futuras ampliaciones hasta 64 GB o 128 GB si crecen tus proyectos de servidores locales.
+          </div>
+        </div>
+
+        <div class="component-item">
+          <div class="component-top">
+            <div>
+              <div class="comp-cat">3. Memoria RAM</div>
+              <div class="comp-name">32 GB (2 × 16 GB) DDR4 3200 MHz en Doble Canal</div>
+              <div class="comp-specs">Perfil estándar de baja altura (34 mm) | Latencia CL16</div>
+            </div>
+            <div class="comp-right">
+              <span class="comp-price">$75</span>
+              <button class="btn btn-secondary btn-sm" onclick="toggleWhy(this)">¿Por qué esta pieza?</button>
+            </div>
+          </div>
+          <div class="why-box">
+            <strong>Justificación explicable:</strong> La virtualización y los contenedores consumen mucha memoria. Usar 2 módulos de 16 GB activa el doble canal y evita interferencias físicas con el disipador.
+          </div>
+        </div>
+
+        <div class="component-item">
+          <div class="component-top">
+            <div>
+              <div class="comp-cat">4. Almacenamiento</div>
+              <div class="comp-name">SSD NVMe M.2 de 1 TB (PCIe Gen3/Gen4)</div>
+              <div class="comp-specs">Factor de forma 2280 | Lectura secuencial > 3,500 MB/s</div>
+            </div>
+            <div class="comp-right">
+              <span class="comp-price">$70</span>
+              <button class="btn btn-secondary btn-sm" onclick="toggleWhy(this)">¿Por qué esta pieza?</button>
+            </div>
+          </div>
+          <div class="why-box">
+            <strong>Justificación explicable:</strong> Proporciona espacio holgado para múltiples imágenes de sistemas operativos (Linux/Windows Server) y tiempos de arranque y compilación rápidos.
+          </div>
+        </div>
+
+        <div class="component-item">
+          <div class="component-top">
+            <div>
+              <div class="comp-cat">5. Tarjeta Gráfica (GPU)</div>
+              <div class="comp-name">GPU Dedicada 8 GB GDDR6 (Gama media-entrada 1080p)</div>
+              <div class="comp-specs">Longitud 240 mm (cabe con holgura) | Conector 8 pines PCIe | Consumo ~132W</div>
+            </div>
+            <div class="comp-right">
+              <span class="comp-price">$245</span>
+              <button class="btn btn-secondary btn-sm" onclick="toggleWhy(this)">¿Por qué esta pieza?</button>
+            </div>
+          </div>
+          <div class="why-box">
+            <strong>Justificación explicable:</strong> Al no incluir gráficos integrados el CPU elegido, esta GPU cubre aceleración multimedia, múltiples monitores y edición ligera con excelente eficiencia energética.
+          </div>
+        </div>
+
+        <div class="component-item">
+          <div class="component-top">
+            <div>
+              <div class="comp-cat">6. Fuente de Poder (PSU)</div>
+              <div class="comp-name">Fuente de Poder 650W Certificación 80 Plus Bronze</div>
+              <div class="comp-specs">Protecciones OVP/OCP/SCP | Conectores ATX 24p, EPS 8p y 2× PCIe 6+2p</div>
+            </div>
+            <div class="comp-right">
+              <span class="comp-price">$75</span>
+              <button class="btn btn-secondary btn-sm" onclick="toggleWhy(this)">¿Por qué esta pieza?</button>
+            </div>
+          </div>
+          <div class="why-box">
+            <strong>Justificación explicable:</strong> Frente a un consumo pico estimado de 310W, una fuente certificada de 650W garantiza un margen de seguridad superior al 35%, trabaja en su curva óptima de eficiencia y admite mejoras futuras.
+          </div>
+        </div>
+
+        <div class="component-item">
+          <div class="component-top">
+            <div>
+              <div class="comp-cat">7. Enfriamiento (Cooler)</div>
+              <div class="comp-name">Disipador de Aire tipo Torre (120 mm, altura 148 mm)</div>
+              <div class="comp-specs">Compatible con AM4 | Despeje validado para módulos RAM</div>
+            </div>
+            <div class="comp-right">
+              <span class="comp-price">$35</span>
+              <button class="btn btn-secondary btn-sm" onclick="toggleWhy(this)">¿Por qué esta pieza?</button>
+            </div>
+          </div>
+          <div class="why-box">
+            <strong>Justificación explicable:</strong> Mantiene temperaturas estables en cargas prolongadas de compilación y virtualización; su diseño estrecho evita roces con la memoria RAM.
+          </div>
+        </div>
+
+        <div class="component-item">
+          <div class="component-top">
+            <div>
+              <div class="comp-cat">8. Gabinete (Case)</div>
+              <div class="comp-name">Gabinete Micro-ATX / ATX con Frontal Mesh y 3 Ventiladores</div>
+              <div class="comp-specs">Soporta GPU hasta 330 mm y disipador hasta 160 mm | Flujo de aire optimizado</div>
+            </div>
+            <div class="comp-right">
+              <span class="comp-price">$85</span>
+              <button class="btn btn-secondary btn-sm" onclick="toggleWhy(this)">¿Por qué esta pieza?</button>
+            </div>
+          </div>
+          <div class="why-box">
+            <strong>Justificación explicable:</strong> La malla frontal mejora la ventilación en climas cálidos como el de San Miguel y ofrece margen físico sobrado para la tarjeta gráfica y el ordenamiento de cables.
+          </div>
+        </div>
+      </div>
+
+      <div class="alert-box" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+        <div>
+          <strong>Alerta informativa de mercado local:</strong> Los precios mostrados ($825 USD) son estimaciones referenciales y pueden variar según disponibilidad, impuestos o promociones en tiendas de El Salvador. Verifica especificaciones finales en la ficha del fabricante antes de comprar.
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="openModal()">Reportar error o incompatibilidad</button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         VISTA 4: FLUJO DE USO Y EJEMPLO ENTRADA -> SALIDA
+         ===================================================== -->
+    <section id="vista4" class="view">
+      <div class="section-header">
+        <h2>Vista 4 — Flujo básico de uso y ejemplo ilustrativo</h2>
+        <p>Representación paso a paso de cómo el sistema transforma la entrada del usuario en una salida verificada y explicable.</p>
+      </div>
+
+      <div class="flow-steps">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h3>Captura de perfil</h3>
+          <p>El usuario ingresa presupuesto ($850), uso principal y si reutiliza piezas existentes.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h3>Procesamiento NLP</h3>
+          <p>El sistema interpreta el texto y asigna mayor peso a RAM (32 GB), CPU multinúcleo y SSD NVMe.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h3>Filtro determinístico</h3>
+          <p>Descarta automáticamente combinaciones con socket, RAM, BIOS o dimensiones incompatibles.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">4</div>
+          <h3>Predicción energética</h3>
+          <p>Estima carga pico (310W) y exige una PSU con margen de seguridad mínimo del 25% (elige 650W).</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">5</div>
+          <h3>Salida explicable</h3>
+          <p>Entrega los 8 componentes, costo total ($825), razones en lenguaje claro y guía de armado.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="badge badge-info">Datos de entrada (Ejemplo)</span>
+          <h3 style="margin: 0.7rem 0 0.6rem;">Solicitud del usuario</h3>
+          <ul style="padding-left: 1.2rem; display: grid; gap: 0.5rem; font-size: 0.92rem; color: #cbd5e1;">
+            <li><strong>Presupuesto disponible:</strong> $850 USD.</li>
+            <li><strong>Uso principal:</strong> Ingeniería en Sistemas (virtualización, contenedores, programación y uso multimedia).</li>
+            <li><strong>Componentes previos:</strong> Ninguno.</li>
+            <li><strong>Modo de acceso:</strong> Sesión anónima (sin cuenta obligatoria).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-ok">Resultado esperado (Salida del sistema)</span>
+          <h3 style="margin: 0.7rem 0 0.6rem;">Configuración verificada</h3>
+          <ul style="padding-left: 1.2rem; display: grid; gap: 0.5rem; font-size: 0.92rem; color: #cbd5e1;">
+            <li><strong>Núcleo del equipo:</strong> CPU 6 núcleos/12 hilos + Placa Micro-ATX verificada + 32 GB RAM DDR4 doble canal + SSD NVMe 1 TB.</li>
+            <li><strong>Gráficos, energía y chasis:</strong> GPU 8 GB + PSU 650W 80 Plus Bronze (margen &gt; 35%) + Cooler torre + Gabinete con flujo de aire.</li>
+            <li><strong>Resumen técnico:</strong> Total estimado <strong>$825 USD</strong> | Consumo pico <strong>310W</strong> | Compatibilidad 100% validada.</li>
+            <li><strong>Advertencia incluida:</strong> Verificación de precios locales en El Salvador y botón de explicación por pieza.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         VISTA 5: GUÍA DE ARMADO Y CUMPLIMIENTO LEGAL
+         ===================================================== -->
+    <section id="vista5" class="view">
+      <div class="section-header">
+        <h2>Vista 5 — Guía de armado seguro y cumplimiento legal</h2>
+        <p>Checklist demostrativo de ensamblaje, alertas preventivas y controles alineados a la Ley de Fomento a la Inteligencia Artificial de El Salvador.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom: 0.85rem;">Checklist conceptual de armado seguro</h3>
+          <ul class="checklist">
+            <li>
+              <input type="checkbox" id="c1" />
+              <label for="c1"><strong>1. Prevención electrostática:</strong> Trabajar en superficie no conductora, desconectar toda fuente de energía y usar pulsera antiestática o tocar metal sin pintar.</label>
+            </li>
+            <li>
+              <input type="checkbox" id="c2" />
+              <label for="c2"><strong>2. Montaje previo en placa madre:</strong> Instalar procesador (alineando triángulo indicador), módulos RAM en ranuras de doble canal (A2/B2) y SSD M.2.</label>
+            </li>
+            <li>
+              <input type="checkbox" id="c3" />
+              <label for="c3"><strong>3. Instalación de refrigeración:</strong> Aplicar pasta térmica si no viene preaplicada y fijar el disipador verificando que no presione las memorias RAM.</label>
+            </li>
+            <li>
+              <input type="checkbox" id="c4" />
+              <label for="c4"><strong>4. Fijación en gabinete y fuente:</strong> Colocar separadores, atornillar la placa madre, montar la PSU 650W y conectar cables de 24 pines y 8 pines de CPU.</label>
+            </li>
+            <li>
+              <input type="checkbox" id="c5" />
+              <label for="c5"><strong>5. GPU y prueba de encendido:</strong> Insertar tarjeta gráfica en ranura PCIe principal, conectar energía PCIe y verificar POST/BIOS antes de cerrar el chasis.</label>
+            </li>
+          </ul>
+
+          <div class="alert-box">
+            <strong>Advertencia de seguridad eléctrica:</strong> EnsamblaIA ofrece orientación educativa y no sustituye la intervención de un técnico calificado si no te sientes seguro manipulando componentes eléctricos.
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; gap: 1rem;">
+          <div>
+            <span class="badge badge-warn">Plan de Cumplimiento Legal — Riesgo Medio</span>
+            <h3 style="margin: 0.65rem 0 0.45rem;">Transparencia, privacidad y supervisión</h3>
+            <p style="font-size: 0.88rem; color: var(--muted);">
+              Resumen visible para el usuario de las garantías éticas y legales implementadas en el sistema:
+            </p>
+          </div>
+
+          <div style="display: grid; gap: 0.7rem; font-size: 0.88rem;">
+            <div style="background: var(--bg); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border);">
+              <strong>Supervisión humana:</strong> Un especialista técnico valida nuevas arquitecturas, reglas de compatibilidad y márgenes eléctricos antes de publicarlos.
+            </div>
+            <div style="background: var(--bg); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border);">
+              <strong>Protección de datos personales:</strong> Uso 100% anónimo por defecto. Si se crea una cuenta opcional, solo se solicita alias y correo con consentimiento expreso; sin datos sensibles y con borrado a petición.
+            </div>
+            <div style="background: var(--bg); padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border);">
+              <strong>Imparcialidad comercial:</strong> Las recomendaciones se ordenan por métricas técnicas y presupuesto; cualquier enlace comercial futuro se etiquetará expresamente.
+            </div>
+          </div>
+
+          <div style="margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.7rem;">
+            <button class="btn btn-primary" onclick="openModal()">Reportar error o incompatibilidad</button>
+            <button class="btn btn-secondary" onclick="showView('vista1')">Volver al inicio</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal demostrativo para canal de incidentes -->
+  <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h3 id="modalTitle">Reportar error o incompatibilidad</h3>
+      <p>Canal de atención a incidentes (Vista demostrativa: este formulario no envía datos a ningún servidor real).</p>
+      <div class="form-group">
+        <label for="repType">Tipo de problema</label>
+        <select id="repType" class="form-control">
+          <option>Posible incompatibilidad entre componentes</option>
+          <option>Precio desactualizado en el mercado local</option>
+          <option>Explicación poco clara o error del asistente</option>
+          <option>Posible sesgo hacia una marca</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="repDetail">Descripción breve</label>
+        <textarea id="repDetail" rows="3" class="form-control" placeholder="Describe qué componente o regla presenta un error..."></textarea>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.6rem;">
+        <button class="btn btn-secondary btn-sm" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary btn-sm" onclick="fakeSubmit()">Simular envío</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>EnsamblaIA</strong> — Prototipo Visual No Funcional | Universidad Gerardo Barrios (Facultad de Ciencia y Tecnología)
+      </div>
+      <div>
+        Equipo: Carlos Larin · Josué Villegas · Berta Mejicanos · Diego Zapata | Derecho Empresarial e Informático (2026)
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function showView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add('active');
+
+      const activeBtn = document.querySelector(`.nav-btn[data-target="${viewId}"]`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectUse(el) {
+      document.querySelectorAll('.use-option').forEach(opt => opt.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function toggleWhy(btn) {
+      const box = btn.closest('.component-item').querySelector('.why-box');
+      const isOpen = box.classList.toggle('open');
+      btn.textContent = isOpen ? 'Ocultar explicación' : '¿Por qué esta pieza?';
+    }
+
+    function openModal() {
+      document.getElementById('reportModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('reportModal').classList.remove('open');
+    }
+
+    function fakeSubmit() {
+      alert('Demostración: en la versión operativa este reporte generaría un ticket revisado por el equipo humano en menos de 24 horas.');
+      closeModal();
+    }
+  </script>
+</body>
+</html>
